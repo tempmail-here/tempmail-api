@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * 2'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        version: ["3.12"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.version }}
+      - run: pip install -r requirements.txt && python check.py
+      - if: github.event_name == 'schedule'
+        run: curl -fsSL https://tempmail.here/docs/openapi.json -o live.json && python check.py live.json
+      - if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.created == false)
+        run: git show "${{ github.event.pull_request.base.sha || github.event.before }}:openapi.json" > base.json
+      - if: hashFiles('base.json') != ''
+        uses: oasdiff/oasdiff-action/breaking@df67b70d103a126bd04891f9cbe153c9b960fdc6
+        with:
+          base: base.json
+          revision: openapi.json
+          fail-on: ERR

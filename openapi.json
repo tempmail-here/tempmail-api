@@ -1,0 +1,4179 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TempMail.here API",
+    "version": "1.0.0",
+    "description": "Premium account API. Lists return up to 25 items. All keys share 10 requests per UTC minute. Premium monthly includes 200 calls per UTC month and yearly includes 300. An account cap may lower the limit. Up to ten active inboxes. Regular API inboxes follow Premium validity. Short inboxes keep a fixed deadline. Expired or deleted inboxes are inaccessible. IDs are decimal strings up to 18446744073709551615. Use next as before until null."
+  },
+  "servers": [
+    {
+      "url": "https://tempmail.here/api/v1"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/usage": {
+      "get": {
+        "summary": "Check account usage",
+        "description": "Read or write key. No monthly charge.",
+        "responses": {
+          "200": {
+            "description": "Check account usage",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "usage",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "usage": {
+                      "type": "object",
+                      "required": [
+                        "included",
+                        "cap",
+                        "limit",
+                        "used",
+                        "remaining",
+                        "resetAt",
+                        "perMinute"
+                      ],
+                      "properties": {
+                        "included": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "cap": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "used": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "remaining": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "resetAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "perMinute": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "usage": {
+                    "included": 200,
+                    "cap": null,
+                    "limit": 200,
+                    "used": 1,
+                    "remaining": 199,
+                    "resetAt": "2027-01-01T00:00:00.000Z",
+                    "perMinute": 10
+                  },
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request, invalid_cursor, invalid_domain, invalid_username",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request",
+                        "invalid_cursor",
+                        "invalid_domain",
+                        "invalid_username"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_key",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_key"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_key",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "premium_required, insufficient_scope",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "premium_required",
+                        "insufficient_scope"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "premium_required",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found, inbox_not_found, message_not_found, attachment_not_found, download_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "inbox_not_found",
+                        "message_not_found",
+                        "attachment_not_found",
+                        "download_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "not_found",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "method_not_allowed",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "method_not_allowed"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "method_not_allowed",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited, quota_exhausted, premium_custom_limit",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait, when supplied",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "quota_exhausted",
+                        "premium_custom_limit"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable, domains_unavailable, storage_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "service_unavailable",
+                        "domains_unavailable",
+                        "storage_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "service_unavailable",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "usage"
+      }
+    },
+    "/domains": {
+      "get": {
+        "summary": "List available domains",
+        "description": "Read or write key. One call on success.",
+        "responses": {
+          "200": {
+            "description": "List available domains",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "domains",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "domains": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "domains": [
+                    "example.org"
+                  ],
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request, invalid_cursor, invalid_domain, invalid_username",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request",
+                        "invalid_cursor",
+                        "invalid_domain",
+                        "invalid_username"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_key",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_key"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_key",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "premium_required, insufficient_scope",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "premium_required",
+                        "insufficient_scope"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "premium_required",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found, inbox_not_found, message_not_found, attachment_not_found, download_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "inbox_not_found",
+                        "message_not_found",
+                        "attachment_not_found",
+                        "download_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "not_found",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "method_not_allowed",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "method_not_allowed"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "method_not_allowed",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited, quota_exhausted, premium_custom_limit",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait, when supplied",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "quota_exhausted",
+                        "premium_custom_limit"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable, domains_unavailable, storage_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "service_unavailable",
+                        "domains_unavailable",
+                        "storage_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "service_unavailable",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "domains"
+      }
+    },
+    "/inboxes": {
+      "get": {
+        "summary": "List active inboxes",
+        "description": "Read or write key. One call on success.",
+        "responses": {
+          "200": {
+            "description": "List active inboxes",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "next",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "address",
+                          "expiresAt",
+                          "short"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,19}$"
+                          },
+                          "address": {
+                            "type": "string"
+                          },
+                          "expiresAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "short": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]{0,19}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "12",
+                      "address": "qa@example.org",
+                      "expiresAt": "2027-01-01T00:00:00.000Z",
+                      "short": false
+                    }
+                  ],
+                  "next": null,
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request, invalid_cursor, invalid_domain, invalid_username",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request",
+                        "invalid_cursor",
+                        "invalid_domain",
+                        "invalid_username"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_key",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_key"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_key",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "premium_required, insufficient_scope",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "premium_required",
+                        "insufficient_scope"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "premium_required",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found, inbox_not_found, message_not_found, attachment_not_found, download_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "inbox_not_found",
+                        "message_not_found",
+                        "attachment_not_found",
+                        "download_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "not_found",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "method_not_allowed",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "method_not_allowed"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "method_not_allowed",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited, quota_exhausted, premium_custom_limit",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait, when supplied",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "quota_exhausted",
+                        "premium_custom_limit"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable, domains_unavailable, storage_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "service_unavailable",
+                        "domains_unavailable",
+                        "storage_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "service_unavailable",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            },
+            "description": "Use next from the previous page. Omit on the first request.",
+            "example": "45"
+          }
+        ],
+        "operationId": "listInboxes"
+      },
+      "post": {
+        "summary": "Create an inbox",
+        "description": "Write key required. One call on success. Up to 20 custom names per UTC day. Reserved names and addresses over 254 characters are rejected.",
+        "responses": {
+          "201": {
+            "description": "Create an inbox",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "address",
+                    "expiresAt",
+                    "short",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,19}$"
+                    },
+                    "address": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "short": {
+                      "type": "boolean"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "id": "12",
+                  "address": "qa@example.org",
+                  "expiresAt": "2027-01-01T00:00:00.000Z",
+                  "short": false,
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request, invalid_cursor, invalid_domain, invalid_username",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request",
+                        "invalid_cursor",
+                        "invalid_domain",
+                        "invalid_username"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_key",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_key"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_key",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "premium_required, insufficient_scope",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "premium_required",
+                        "insufficient_scope"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "premium_required",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found, inbox_not_found, message_not_found, attachment_not_found, download_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "inbox_not_found",
+                        "message_not_found",
+                        "attachment_not_found",
+                        "download_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "not_found",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "method_not_allowed",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "method_not_allowed"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "method_not_allowed",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "address_unavailable, mailbox_limit",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "address_unavailable",
+                        "mailbox_limit"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "address_unavailable",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited, quota_exhausted, premium_custom_limit",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait, when supplied",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "quota_exhausted",
+                        "premium_custom_limit"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable, domains_unavailable, storage_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "service_unavailable",
+                        "domains_unavailable",
+                        "storage_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "service_unavailable",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "description": "Up to 1024 bytes. Send {} for a random address.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "domain": {
+                    "type": "string",
+                    "description": "Exact value from GET /domains"
+                  },
+                  "username": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^(?!.*\\.\\.)[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"
+                  }
+                }
+              },
+              "example": {}
+            }
+          }
+        },
+        "operationId": "createInbox"
+      }
+    },
+    "/inboxes/{inbox_id}": {
+      "parameters": [
+        {
+          "name": "inbox_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}$"
+          },
+          "example": "12"
+        }
+      ],
+      "get": {
+        "summary": "Read an inbox",
+        "description": "Read or write key. One call on success.",
+        "responses": {
+          "200": {
+            "description": "Read an inbox",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "address",
+                    "expiresAt",
+                    "short",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,19}$"
+                    },
+                    "address": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "short": {
+                      "type": "boolean"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "id": "12",
+                  "address": "qa@example.org",
+                  "expiresAt": "2027-01-01T00:00:00.000Z",
+                  "short": false,
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request, invalid_cursor, invalid_domain, invalid_username",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request",
+                        "invalid_cursor",
+                        "invalid_domain",
+                        "invalid_username"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_key",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_key"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_key",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "premium_required, insufficient_scope",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "premium_required",
+                        "insufficient_scope"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "premium_required",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found, inbox_not_found, message_not_found, attachment_not_found, download_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "inbox_not_found",
+                        "message_not_found",
+                        "attachment_not_found",
+                        "download_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "not_found",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "method_not_allowed",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "method_not_allowed"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "method_not_allowed",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited, quota_exhausted, premium_custom_limit",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait, when supplied",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "quota_exhausted",
+                        "premium_custom_limit"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable, domains_unavailable, storage_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "service_unavailable",
+                        "domains_unavailable",
+                        "storage_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "service_unavailable",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getInbox"
+      },
+      "delete": {
+        "summary": "Delete an inbox and stop access to its mail",
+        "description": "Write key required. One call on success.",
+        "responses": {
+          "204": {
+            "description": "Delete an inbox and stop access to its mail",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request, invalid_cursor, invalid_domain, invalid_username",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request",
+                        "invalid_cursor",
+                        "invalid_domain",
+                        "invalid_username"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_key",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_key"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_key",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "premium_required, insufficient_scope",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "premium_required",
+                        "insufficient_scope"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "premium_required",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found, inbox_not_found, message_not_found, attachment_not_found, download_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "inbox_not_found",
+                        "message_not_found",
+                        "attachment_not_found",
+                        "download_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "not_found",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "method_not_allowed",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "method_not_allowed"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "method_not_allowed",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited, quota_exhausted, premium_custom_limit",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait, when supplied",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "quota_exhausted",
+                        "premium_custom_limit"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable, domains_unavailable, storage_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "service_unavailable",
+                        "domains_unavailable",
+                        "storage_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "service_unavailable",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "deleteInbox"
+      }
+    },
+    "/inboxes/{inbox_id}/messages": {
+      "parameters": [
+        {
+          "name": "inbox_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}$"
+          },
+          "example": "12"
+        },
+        {
+          "name": "before",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}$"
+          },
+          "description": "Use next from the previous page. Omit on the first request.",
+          "example": "45"
+        }
+      ],
+      "get": {
+        "summary": "List messages newest first",
+        "description": "Read or write key. One call on success.",
+        "responses": {
+          "200": {
+            "description": "List messages newest first",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "next",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "sender",
+                          "subject",
+                          "receivedAt",
+                          "rawSize",
+                          "hasAttachments"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,19}$"
+                          },
+                          "sender": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "subject": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "receivedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "rawSize": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hasAttachments": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "enum": [
+                                  0,
+                                  1
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]{0,19}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "34",
+                      "sender": "sender@example.org",
+                      "subject": "Test",
+                      "receivedAt": "2026-12-01T00:00:00.000Z",
+                      "rawSize": null,
+                      "hasAttachments": 1
+                    }
+                  ],
+                  "next": "34",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request, invalid_cursor, invalid_domain, invalid_username",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request",
+                        "invalid_cursor",
+                        "invalid_domain",
+                        "invalid_username"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_key",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_key"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_key",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "premium_required, insufficient_scope",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "premium_required",
+                        "insufficient_scope"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "premium_required",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found, inbox_not_found, message_not_found, attachment_not_found, download_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "inbox_not_found",
+                        "message_not_found",
+                        "attachment_not_found",
+                        "download_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "not_found",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "method_not_allowed",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "method_not_allowed"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "method_not_allowed",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited, quota_exhausted, premium_custom_limit",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait, when supplied",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "quota_exhausted",
+                        "premium_custom_limit"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable, domains_unavailable, storage_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "service_unavailable",
+                        "domains_unavailable",
+                        "storage_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "service_unavailable",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "listMessages"
+      }
+    },
+    "/inboxes/{inbox_id}/messages/{message_id}": {
+      "parameters": [
+        {
+          "name": "inbox_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}$"
+          },
+          "example": "12"
+        },
+        {
+          "name": "message_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}$"
+          },
+          "example": "34"
+        }
+      ],
+      "get": {
+        "summary": "Read a message",
+        "description": "Read or write key. One call on success.",
+        "responses": {
+          "200": {
+            "description": "Read a message",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "sender",
+                    "subject",
+                    "receivedAt",
+                    "rawSize",
+                    "text",
+                    "attachments",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,19}$"
+                    },
+                    "sender": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "subject": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "receivedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "rawSize": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "text": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "attachments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "filename"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "filename": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "id": "34",
+                  "sender": "sender@example.org",
+                  "subject": "Test",
+                  "receivedAt": "2026-12-01T00:00:00.000Z",
+                  "rawSize": null,
+                  "text": "Test",
+                  "attachments": [
+                    {
+                      "id": 0,
+                      "filename": "sample.txt"
+                    }
+                  ],
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request, invalid_cursor, invalid_domain, invalid_username",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request",
+                        "invalid_cursor",
+                        "invalid_domain",
+                        "invalid_username"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_key",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_key"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_key",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "premium_required, insufficient_scope",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "premium_required",
+                        "insufficient_scope"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "premium_required",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found, inbox_not_found, message_not_found, attachment_not_found, download_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "inbox_not_found",
+                        "message_not_found",
+                        "attachment_not_found",
+                        "download_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "not_found",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "method_not_allowed",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "method_not_allowed"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "method_not_allowed",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited, quota_exhausted, premium_custom_limit",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait, when supplied",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "quota_exhausted",
+                        "premium_custom_limit"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable, domains_unavailable, storage_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "service_unavailable",
+                        "domains_unavailable",
+                        "storage_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "service_unavailable",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getMessage"
+      },
+      "delete": {
+        "summary": "Delete a message",
+        "description": "Write key required. One call on success.",
+        "responses": {
+          "204": {
+            "description": "Delete a message",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request, invalid_cursor, invalid_domain, invalid_username",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request",
+                        "invalid_cursor",
+                        "invalid_domain",
+                        "invalid_username"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_key",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_key"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_key",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "premium_required, insufficient_scope",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "premium_required",
+                        "insufficient_scope"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "premium_required",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found, inbox_not_found, message_not_found, attachment_not_found, download_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "inbox_not_found",
+                        "message_not_found",
+                        "attachment_not_found",
+                        "download_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "not_found",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "method_not_allowed",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "method_not_allowed"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "method_not_allowed",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited, quota_exhausted, premium_custom_limit",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait, when supplied",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "quota_exhausted",
+                        "premium_custom_limit"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable, domains_unavailable, storage_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "service_unavailable",
+                        "domains_unavailable",
+                        "storage_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "service_unavailable",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "deleteMessage"
+      }
+    },
+    "/inboxes/{inbox_id}/messages/{message_id}/raw": {
+      "parameters": [
+        {
+          "name": "inbox_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}$"
+          },
+          "example": "12"
+        },
+        {
+          "name": "message_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}$"
+          },
+          "example": "34"
+        }
+      ],
+      "get": {
+        "summary": "Download the original email (.eml)",
+        "description": "Read or write key. One call on success.",
+        "responses": {
+          "200": {
+            "description": "Download the original email (.eml)",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Attachment filename. Treat it as untrusted."
+              }
+            },
+            "content": {
+              "message/rfc822": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                },
+                "example": "Subject: Test\r\n\r\nTest"
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request, invalid_cursor, invalid_domain, invalid_username",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request",
+                        "invalid_cursor",
+                        "invalid_domain",
+                        "invalid_username"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_key",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_key"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_key",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "premium_required, insufficient_scope",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "premium_required",
+                        "insufficient_scope"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "premium_required",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found, inbox_not_found, message_not_found, attachment_not_found, download_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "inbox_not_found",
+                        "message_not_found",
+                        "attachment_not_found",
+                        "download_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "not_found",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "method_not_allowed",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "method_not_allowed"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "method_not_allowed",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited, quota_exhausted, premium_custom_limit",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait, when supplied",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "quota_exhausted",
+                        "premium_custom_limit"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable, domains_unavailable, storage_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "service_unavailable",
+                        "domains_unavailable",
+                        "storage_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "service_unavailable",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "downloadRaw"
+      }
+    },
+    "/inboxes/{inbox_id}/messages/{message_id}/attachments/{attachment_id}": {
+      "parameters": [
+        {
+          "name": "inbox_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}$"
+          },
+          "example": "12"
+        },
+        {
+          "name": "message_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}$"
+          },
+          "example": "34"
+        },
+        {
+          "name": "attachment_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9999999
+          },
+          "example": 0
+        }
+      ],
+      "get": {
+        "summary": "Download attachment bytes by zero-based index",
+        "description": "Read or write key. One call on success.",
+        "responses": {
+          "200": {
+            "description": "Download attachment bytes by zero-based index",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Attachment filename. Treat it as untrusted."
+              }
+            },
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                },
+                "example": "Test"
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request, invalid_cursor, invalid_domain, invalid_username",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_request",
+                        "invalid_cursor",
+                        "invalid_domain",
+                        "invalid_username"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_request",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_key",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_key"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "invalid_key",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "premium_required, insufficient_scope",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "premium_required",
+                        "insufficient_scope"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "premium_required",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found, inbox_not_found, message_not_found, attachment_not_found, download_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "not_found",
+                        "inbox_not_found",
+                        "message_not_found",
+                        "attachment_not_found",
+                        "download_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "not_found",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "method_not_allowed",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "method_not_allowed"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "method_not_allowed",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited, quota_exhausted, premium_custom_limit",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait, when supplied",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited",
+                        "quota_exhausted",
+                        "premium_custom_limit"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "rate_limited",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable, domains_unavailable, storage_unavailable",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "service_unavailable",
+                        "domains_unavailable",
+                        "storage_unavailable"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "service_unavailable",
+                  "requestId": "12345678-1234-4123-8123-123456789012"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "downloadAttachment"
+      }
+    }
+  }
+}
