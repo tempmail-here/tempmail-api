@@ -22,9 +22,10 @@ print("## Client review")
 for name in sorted(old.keys() | new.keys()):
     if shared or old.get(name) != new.get(name):
         python = re.sub("[A-Z]", lambda m: "_" + m[0].lower(), name)
-        print(f"- Python `{python}` and Node `{name}`")
+        go = name[:1].upper() + name[1:]
+        print(f"- Python `{python}`, Node and PHP `{name}`, Go `{go}`")
         if name == "listMessages":
-            print("- Also check both polling helpers")
+            print("- Also check all polling helpers and the pagination examples")
 print(
     "Review cost, expiry, scopes and rate policy manually even for documentation-only changes."
 )
