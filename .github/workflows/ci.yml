@@ -25,11 +25,48 @@ jobs:
       - run: pip install -r requirements.txt && python check.py
       - if: github.event_name == 'schedule'
         run: curl -fsSL https://tempmail.here/docs/openapi.json -o live.json && python check.py live.json
-      - if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.created == false)
+      - if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.created == false && startsWith(github.ref, 'refs/heads/'))
         run: git show "${{ github.event.pull_request.base.sha || github.event.before }}:openapi.json" > base.json
+      - if: hashFiles('base.json') != ''
+        run: python impact.py base.json openapi.json >> "$GITHUB_STEP_SUMMARY"
       - if: hashFiles('base.json') != ''
         uses: oasdiff/oasdiff-action/breaking@df67b70d103a126bd04891f9cbe153c9b960fdc6
         with:
           base: base.json
           revision: openapi.json
           fail-on: ERR
+
+      - name: Verify release tag and package checksums
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.version == '3.12'
+        run: |
+          version=$(python -c "import json; print(json.load(open('openapi.json'))['info']['version'])")
+          test "v$version" = "$GITHUB_REF_NAME"
+          grep -F "## $version" CHANGELOG.md
+          mkdir candidate
+          cp openapi.json fixtures.json candidate/
+          cd candidate
+          sha256sum * > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.version == '3.12'
+        with:
+          name: candidate
+          path: candidate/
+          if-no-files-found: error
+  draft:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate
+          path: candidate
+      - name: Draft GitHub release for human review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd candidate
+          sha256sum -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes -- ./*

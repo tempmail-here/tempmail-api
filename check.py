@@ -64,3 +64,9 @@ if len(sys.argv) > 1:
     assert wire(spec) == wire(load(sys.argv[1])), (
         "Review public API drift and both clients"
     )
+
+for name in ("listInboxes", "listMessages"):
+    page = load("fixtures.json")[name]["response"]
+    assert len(page["items"]) <= 25
+    if page["next"] is not None:
+        assert len(page["items"]) == 25 and page["items"][-1]["id"] == page["next"]

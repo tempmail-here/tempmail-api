@@ -32,3 +32,5 @@ Inboxes sort by descending ID. Messages sort by newest receipt then descending I
 ## Verification
 
 Run `pip install -r requirements.txt` and `python check.py`. Pass a downloaded public specification as an argument to check structural drift. See [maintenance and release procedures](MAINTENANCE.md), [contributing](https://github.com/tempmail-here/.github/blob/main/CONTRIBUTING.md) and [MIT](LICENSE). Contact support@tempmail.here with a request ID only.
+
+The error schemas describe the shared v1 error vocabulary. Individual operations use a subset. In particular, usage remains available after monthly exhaustion, and premium_custom_limit only applies to creation with a username. The per-minute limit still applies to usage.
