@@ -1,2 +1,2 @@
 openapi-spec-validator>=0.7,<1
-jsonschema>=4.20,<5
+jsonschema>=4.26.0,<5
