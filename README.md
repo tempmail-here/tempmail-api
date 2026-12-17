@@ -10,22 +10,22 @@ curl --fail --silent --show-error https://tempmail.here/api/v1/usage -H "Authori
 
 ## Coverage
 
-[Python](https://github.com/tempmail-here/tempmail-python) · [Node.js](https://github.com/tempmail-here/tempmail-node) · [PHP](https://github.com/tempmail-here/tempmail-php) · [Go](https://github.com/tempmail-here/tempmail-go) · [Runnable examples](https://github.com/tempmail-here/tempmail-examples)
+[Python](https://github.com/tempmail-here/tempmail-python) · [Node.js](https://github.com/tempmail-here/tempmail-node) · [PHP](https://github.com/tempmail-here/tempmail-php) · [Go](https://github.com/tempmail-here/tempmail-go) · [Java](https://github.com/tempmail-here/tempmail-java) · [.NET](https://github.com/tempmail-here/tempmail-dotnet) · [Rust](https://github.com/tempmail-here/tempmail-rust) · [Runnable examples](https://github.com/tempmail-here/tempmail-examples)
 
-| Operation | Python | Node | PHP | Go |
+| Operation | Python & Rust | Node, PHP & Java | Go | .NET |
 |---|---|---|---|---|
-| GET /usage | usage | usage | usage | Usage |
-| GET /domains | domains | domains | domains | Domains |
-| GET /inboxes | list_inboxes | listInboxes | listInboxes | ListInboxes |
-| POST /inboxes | create_inbox | createInbox | createInbox | CreateInbox |
-| GET /inboxes/{id} | get_inbox | getInbox | getInbox | GetInbox |
-| DELETE /inboxes/{id} | delete_inbox | deleteInbox | deleteInbox | DeleteInbox |
-| GET /inboxes/{id}/messages | list_messages | listMessages | listMessages | ListMessages |
-| GET …/messages/{id} | get_message | getMessage | getMessage | GetMessage |
-| DELETE …/messages/{id} | delete_message | deleteMessage | deleteMessage | DeleteMessage |
-| GET …/messages/{id}/raw | download_raw | downloadRaw | downloadRaw | DownloadRaw |
-| GET …/messages/{id}/attachments/{index} | download_attachment | downloadAttachment | downloadAttachment | DownloadAttachment |
-| Client polling | wait_for_message | waitForMessage | waitForMessage | WaitForMessage |
+| GET /usage | usage | usage | Usage | UsageAsync |
+| GET /domains | domains | domains | Domains | DomainsAsync |
+| GET /inboxes | list_inboxes | listInboxes | ListInboxes | ListInboxesAsync |
+| POST /inboxes | create_inbox | createInbox | CreateInbox | CreateInboxAsync |
+| GET /inboxes/{id} | get_inbox | getInbox | GetInbox | GetInboxAsync |
+| DELETE /inboxes/{id} | delete_inbox | deleteInbox | DeleteInbox | DeleteInboxAsync |
+| GET /inboxes/{id}/messages | list_messages | listMessages | ListMessages | ListMessagesAsync |
+| GET …/messages/{id} | get_message | getMessage | GetMessage | GetMessageAsync |
+| DELETE …/messages/{id} | delete_message | deleteMessage | DeleteMessage | DeleteMessageAsync |
+| GET …/messages/{id}/raw | download_raw | downloadRaw | DownloadRaw | DownloadRawAsync |
+| GET …/messages/{id}/attachments/{index} | download_attachment | downloadAttachment | DownloadAttachment | DownloadAttachmentAsync |
+| Client polling | wait_for_message | waitForMessage | WaitForMessage | WaitForMessageAsync |
 
 Read keys cover GET. Writes require read/write scope. All five possible keys share 10 requests per UTC minute. Successful calls except usage cost one each, including empty pages and downloads. Monthly and annual plans include 200 and 300 calls respectively per UTC month. A lower cap applies across keys. Check resetAt and Retry-After (seconds). An IP limit can also apply. Never repeat a creation automatically after a lost response.
 

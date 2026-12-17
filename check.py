@@ -3,6 +3,7 @@
 import json
 import sys
 from pathlib import Path
+
 from jsonschema import Draft202012Validator, FormatChecker
 from openapi_spec_validator import validate
 
@@ -62,7 +63,7 @@ def wire(obj):
 
 if len(sys.argv) > 1:
     assert wire(spec) == wire(load(sys.argv[1])), (
-        "Review public API drift and both clients"
+        "Review public API drift and all clients"
     )
 
 for name in ("listInboxes", "listMessages"):

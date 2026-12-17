@@ -14,7 +14,7 @@ def operations(spec):
 
 
 base, current = [json.loads(Path(name).read_text()) for name in sys.argv[1:]]
-old, new = map(lambda spec: dict(operations(spec)), (base, current))
+old, new = (dict(operations(spec)) for spec in (base, current))
 shared = any(
     base.get(k) != current.get(k) for k in ("servers", "components", "security")
 )
@@ -23,7 +23,10 @@ for name in sorted(old.keys() | new.keys()):
     if shared or old.get(name) != new.get(name):
         python = re.sub("[A-Z]", lambda m: "_" + m[0].lower(), name)
         go = name[:1].upper() + name[1:]
-        print(f"- Python `{python}`, Node and PHP `{name}`, Go `{go}`")
+        print(
+            f"- Python and Rust `{python}`, Node, PHP and Java `{name}`, "
+            f"Go `{go}`, .NET `{go}Async`"
+        )
         if name == "listMessages":
             print("- Also check all polling helpers and the pagination examples")
 print(
