@@ -30,7 +30,7 @@ jobs:
       - if: hashFiles('base.json') != ''
         run: python impact.py base.json openapi.json >> "$GITHUB_STEP_SUMMARY"
       - if: hashFiles('base.json') != ''
-        uses: oasdiff/oasdiff-action/breaking@df67b70d103a126bd04891f9cbe153c9b960fdc6
+        uses: oasdiff/oasdiff-action/breaking@3fe3c9d05cf99c7b9e85983096bba7cfada9d1d9
         with:
           base: base.json
           revision: openapi.json
